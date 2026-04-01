@@ -1,19 +1,15 @@
 package com.dmo.projetos;
 
 public class Moeda {
-    private String nome;
-    private double valor;
+    private String name;
+    private String bid;
 
-    public Moeda(String nome, double valor) {
-        this.nome = nome;
-        this.valor = valor;
+    public double getValorConvertido() {
+        return Double.parseDouble(bid);
     }
 
-    public String getNome() {
-        return nome;
+    public String getName() {
+        return name;
     }
 
-    public double getValor() {
-        return valor;
-    }
 }
