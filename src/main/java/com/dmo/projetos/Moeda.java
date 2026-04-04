@@ -11,5 +11,4 @@ public class Moeda {
     public String getName() {
         return name;
     }
-
 }

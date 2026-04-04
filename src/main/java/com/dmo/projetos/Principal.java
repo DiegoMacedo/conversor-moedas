@@ -1,36 +1,72 @@
 package com.dmo.projetos;
 
 import com.google.gson.Gson;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.Scanner;
 
 public class Principal {
     static void main() {
-        String url = "https://economia.awesomeapi.com.br/last/USD-BRL";
+        Scanner leitura = new Scanner(System.in);
 
-        HttpClient client = HttpClient.newHttpClient();
-        HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(url))
-                .build();
+        System.out.println("==============================================");
+        System.out.println("Bem-Vindo ao Conversor de Moedas!");
+        System.out.println("Qual moeda você deseja cotar? ");
+        System.out.println("1 - Dólar (USD)");
+        System.out.println("2 - Euro (EUR)");
+        System.out.println("3 - Bitcoin (BTC)");
+        System.out.println("Digite a opção (1,2 ou 3): ");
+
+        int opcao = leitura.nextInt();
+        String codigoDaMoeda = "";
+        String chaveJson = "";
+
+        switch (opcao){
+            case 1:
+                codigoDaMoeda = "USD-BRL";
+                chaveJson = "USDBRL";
+                break;
+            case 2:
+                codigoDaMoeda = "EUR-BRL";
+                chaveJson = "EURBRL";
+                break;
+            case 3:
+                codigoDaMoeda = "BTC-BRL";
+                chaveJson = "BTCBRL";
+                break;
+            default:
+                System.out.println("Opção inválida! Encerrando o programa.");
+                leitura.close();
+                return;
+        }
+        String url = "https://economia.awesomeapi.com.br/last/" + codigoDaMoeda;
 
         try {
+            HttpClient client = HttpClient.newHttpClient();
+            HttpRequest request = HttpRequest.newBuilder().uri(URI.create(url)).build();
             HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
-            String jsonDaApi = response.body();
-            System.out.println("JSON bruto recebido: " + jsonDaApi);
+
+            JsonObject jsonCompleto = JsonParser.parseString(response.body()).getAsJsonObject();
+
+            JsonObject dadosDaMoeda = jsonCompleto.getAsJsonObject(chaveJson);
 
             Gson gson = new Gson();
-            RespostaAPI resposta = gson.fromJson(jsonDaApi, RespostaAPI.class);
+            Moeda moedaConvertida = gson.fromJson(dadosDaMoeda, Moeda.class);
 
-            Moeda dolar = resposta.getUSDBRL();
+            System.out.println("\n--- RESULTADO DA BUSCA ---");
+            System.out.println("Moeda: "+ moedaConvertida.getName());
+            System.out.println("Valor atual: R$ "+ moedaConvertida.getValorConvertido());
+            System.out.println("==================================");
 
-            System.out.println("\n---- DADOS PROCESSADOS ---");
-            System.out.println("Moeda: " + dolar.getName());
-            System.out.println("Valor de compra agora: R$ " + dolar.getValorConvertido());
         } catch (Exception e) {
-            System.out.println("Ops! Erro ao tentar conectar com a API: " + e.getMessage());
+            System.out.println("Ops! Ocorreu um erro na conexão: "+e.getMessage());
+        }finally {
+            leitura.close();
         }
     }
 }
