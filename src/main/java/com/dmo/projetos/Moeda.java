@@ -20,4 +20,9 @@ public class Moeda {
     public void setDataConsulta(String dataConsulta) {
         this.dataConsulta = dataConsulta;
     }
+
+    @Override
+    public String toString() {
+        return String.format("Moeda: %s | Valor: R$ %.2f | Data: %s", name, getValorConvertido(), dataConsulta);
+    }
 }

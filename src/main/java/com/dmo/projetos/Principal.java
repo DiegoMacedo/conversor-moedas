@@ -16,94 +16,62 @@ import java.util.Scanner;
 
 public class Principal {
     private static final Scanner LEITURA = new Scanner(System.in);
-    private static String codigoDaMoeda = "";
-    private static String chaveJson = "";
-    private static final HttpClient HTTP_CLIENT = HttpClient.newHttpClient();
     private static final List<Moeda> HISTORICO = new ArrayList<>();
+    private static final ConsultaApiService SERVICE = new ConsultaApiService();
+    private static final DateTimeFormatter FORMATADOR = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
+
 
     public static void main(String[] args) {
 
-        int opcao = 0;
-        do {
-            System.out.println("==============================================");
-            System.out.println("Bem-Vindo ao Conversor de Moedas!");
-            System.out.println("Qual moeda você deseja cotar? ");
-            System.out.println("1 - Dólar (USD)");
-            System.out.println("2 - Euro (EUR)");
-            System.out.println("3 - Bitcoin (BTC)");
-            System.out.println("4 - Histórico");
-            System.out.println("0 - Sair");
-            System.out.println("Digite a opção (1,2 ou 3): ");
+        int opcao = -1;
+        while (opcao != 0) {
+            exibirMenu();
+            try {
+                opcao = Integer.parseInt(LEITURA.nextLine());
+                switch (opcao) {
+                    case 1 -> processarConsulta("USD-BRL", "USDBRL");
+                    case 2 -> processarConsulta("EUR-BRL", "EURBRL");
+                    case 3 -> processarConsulta("BTC-BRL", "BTCBRL");
+                    case 4 -> exibiHistorico();
+                    case 0 -> System.out.println("Encerrando o sistema...");
+                    default -> System.out.println("Opção inválida!");
 
-            opcao = Integer.parseInt(LEITURA.nextLine());
-
-            switch (opcao) {
-                case 1:
-                    codigoDaMoeda = "USD-BRL";
-                    chaveJson = "USDBRL";
-                    bucarCotacao();
-                    break;
-                case 2:
-                    codigoDaMoeda = "EUR-BRL";
-                    chaveJson = "EURBRL";
-                    bucarCotacao();
-                    break;
-                case 3:
-                    codigoDaMoeda = "BTC-BRL";
-                    chaveJson = "BTCBRL";
-                    bucarCotacao();
-                    break;
-                case 4:
-                    consultaHistorico();
-                    break;
-                case 0:
-                    System.out.println("Saindo do programa");
-                    break;
-                default:
-                    System.err.println("Opção inválida!");
-                    break;
+                }
+            } catch (NumberFormatException e) {
+                System.out.println("Por favor, digite um número válido.");
             }
-        } while (opcao != 0);
+        }
     }
 
-    public static void bucarCotacao() {
+    private static void exibirMenu() {
+        System.out.println("\n=== CONVERSOR DE MOEDAS ===");
+        System.out.println("1 - Dólar -> Real");
+        System.out.println("2 - Euro -> Real");
+        System.out.println("3 - Bitcoin -> Real");
+        System.out.println("4 - Ver Histórico");
+        System.out.println("0 - Sair");
+        System.out.println("Escolha uma opção: ");
+    }
+
+    private static void processarConsulta(String par, String cahve) {
         try {
-            HttpRequest request = HttpRequest.newBuilder().uri(URI.create(getUrl())).build();
-            HttpResponse<String> response = HTTP_CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
+            Moeda m = SERVICE.buscaDados(par, cahve);
+            m.setDataConsulta(LocalDateTime.now().format(FORMATADOR));
+            HISTORICO.add(m);
 
-            JsonObject jsonCompleto = JsonParser.parseString(response.body()).getAsJsonObject();
-
-            JsonObject dadosDaMoeda = jsonCompleto.getAsJsonObject(chaveJson);
-
-            Gson gson = new Gson();
-            Moeda moeda = gson.fromJson(dadosDaMoeda, Moeda.class);
-            LocalDateTime dataDaConsulta = LocalDateTime.now();
-            DateTimeFormatter formatador = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-            String dataFormatada = dataDaConsulta.format(formatador);
-            moeda.setDataConsulta(dataFormatada);
-            HISTORICO.add(moeda);
-
-            System.out.println("\n--- RESULTADO DA BUSCA ---");
-            System.out.println("Moeda: " + moeda.getName());
-            System.out.println("Valor atual: R$ " + moeda.getValorConvertido());
-            System.out.println("Data da Consulta: " + moeda.getDataConsulta());
-            System.out.println("==================================");
-
+            System.out.println("\nRESULTADO");
+            System.out.println(m);
         } catch (Exception e) {
-            System.out.println("Ops! Ocorreu um erro na conexão: " + e.getMessage());
+            System.err.println("Erro" + e.getMessage());
         }
     }
 
-    public static void consultaHistorico() {
+    public static void exibiHistorico() {
+        System.out.println("\n === HISTÓRICO DE CONSULTAS ===");
         if (HISTORICO.isEmpty()) {
-            System.out.println("Histórico vazio. Faça uma consulta primeiro!");
+            System.out.println("Nenhuma consulta realizada ainda.");
+        } else {
+            HISTORICO.forEach(System.out::println);
         }
-        for (Moeda moeda : HISTORICO) {
-            System.out.printf("Histórico -> Moeda: %s, Valor: R$ %s%n Data da Consulta: %s%n", moeda.getName(), moeda.getValorConvertido(), moeda.getDataConsulta());
-        }
-    }
-
-    public static String getUrl() {
-        return "https://economia.awesomeapi.com.br/last/" + codigoDaMoeda;
     }
 }
