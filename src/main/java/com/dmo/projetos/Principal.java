@@ -8,6 +8,8 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
@@ -18,6 +20,7 @@ public class Principal {
     private static String chaveJson = "";
     private static final HttpClient HTTP_CLIENT = HttpClient.newHttpClient();
     private static final List<Moeda> HISTORICO = new ArrayList<>();
+    private static Moeda moeda = new Moeda();
 
 
     public static void main(String[] args) {
@@ -76,11 +79,16 @@ public class Principal {
 
             Gson gson = new Gson();
             Moeda moedaConvertida = gson.fromJson(dadosDaMoeda, Moeda.class);
+            LocalDateTime dataDaConsulta = LocalDateTime.now();
+            DateTimeFormatter formatador = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+            String dataFormatada = dataDaConsulta.format(formatador);
+            moeda.setDataConsulta(dataFormatada);
             HISTORICO.add(moedaConvertida);
 
             System.out.println("\n--- RESULTADO DA BUSCA ---");
             System.out.println("Moeda: " + moedaConvertida.getName());
             System.out.println("Valor atual: R$ " + moedaConvertida.getValorConvertido());
+            System.out.println("Data da Consulta: " +moeda.getDataConsulta());
             System.out.println("==================================");
 
         } catch (Exception e) {
@@ -93,7 +101,7 @@ public class Principal {
             System.out.println("Histórico vazio. Faça uma consulta primeiro!");
         }
         for (Moeda moeda : HISTORICO) {
-            System.out.printf("Histórico -> Moeda: %s, Valor: R$ %s%n", moeda.getName(), moeda.getValorConvertido());
+            System.out.printf("Histórico -> Moeda: %s, Valor: R$ %s%n Data da Consulta: %s", moeda.getName(), moeda.getValorConvertido(), moeda.getDataConsulta());
         }
     }
 
