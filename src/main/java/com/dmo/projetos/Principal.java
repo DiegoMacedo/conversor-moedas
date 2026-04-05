@@ -11,45 +11,59 @@ import java.net.http.HttpResponse;
 import java.util.Scanner;
 
 public class Principal {
-    static void main() {
-        Scanner leitura = new Scanner(System.in);
+    private static final Scanner LEITURA = new Scanner(System.in);
+    private static String codigoDaMoeda = "";
+    private static String chaveJson = "";
+    private static final HttpClient HTTP_CLIENT = HttpClient.newHttpClient();
 
-        System.out.println("==============================================");
-        System.out.println("Bem-Vindo ao Conversor de Moedas!");
-        System.out.println("Qual moeda você deseja cotar? ");
-        System.out.println("1 - Dólar (USD)");
-        System.out.println("2 - Euro (EUR)");
-        System.out.println("3 - Bitcoin (BTC)");
-        System.out.println("Digite a opção (1,2 ou 3): ");
 
-        int opcao = leitura.nextInt();
-        String codigoDaMoeda = "";
-        String chaveJson = "";
+    public static void main(String[] args) {
 
-        switch (opcao){
-            case 1:
-                codigoDaMoeda = "USD-BRL";
-                chaveJson = "USDBRL";
-                break;
-            case 2:
-                codigoDaMoeda = "EUR-BRL";
-                chaveJson = "EURBRL";
-                break;
-            case 3:
-                codigoDaMoeda = "BTC-BRL";
-                chaveJson = "BTCBRL";
-                break;
-            default:
-                System.out.println("Opção inválida! Encerrando o programa.");
-                leitura.close();
-                return;
-        }
-        String url = "https://economia.awesomeapi.com.br/last/" + codigoDaMoeda;
+        int opcao = 0;
+        do {
+            System.out.println("==============================================");
+            System.out.println("Bem-Vindo ao Conversor de Moedas!");
+            System.out.println("Qual moeda você deseja cotar? ");
+            System.out.println("1 - Dólar (USD)");
+            System.out.println("2 - Euro (EUR)");
+            System.out.println("3 - Bitcoin (BTC)");
+            System.out.println("0 - Sair");
+            System.out.println("Digite a opção (1,2 ou 3): ");
 
+            opcao = Integer.parseInt(LEITURA.nextLine());
+
+            switch (opcao) {
+                case 1:
+                    codigoDaMoeda = "USD-BRL";
+                    chaveJson = "USDBRL";
+                    bucarCotacao();
+                    break;
+                case 2:
+                    codigoDaMoeda = "EUR-BRL";
+                    chaveJson = "EURBRL";
+                    bucarCotacao();
+                    break;
+                case 3:
+                    codigoDaMoeda = "BTC-BRL";
+                    chaveJson = "BTCBRL";
+                    bucarCotacao();
+                    break;
+                case 0:
+                    System.out.println("Saindo do programa");
+                    break;
+                default:
+                    System.err.println("Opção inválida!");
+                    break;
+            }
+
+        } while (opcao != 0);
+
+    }
+
+    public static void bucarCotacao() {
         try {
-            HttpClient client = HttpClient.newHttpClient();
-            HttpRequest request = HttpRequest.newBuilder().uri(URI.create(url)).build();
-            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+            HttpRequest request = HttpRequest.newBuilder().uri(URI.create(getUrl())).build();
+            HttpResponse<String> response = HTTP_CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
 
             JsonObject jsonCompleto = JsonParser.parseString(response.body()).getAsJsonObject();
 
@@ -59,14 +73,16 @@ public class Principal {
             Moeda moedaConvertida = gson.fromJson(dadosDaMoeda, Moeda.class);
 
             System.out.println("\n--- RESULTADO DA BUSCA ---");
-            System.out.println("Moeda: "+ moedaConvertida.getName());
-            System.out.println("Valor atual: R$ "+ moedaConvertida.getValorConvertido());
+            System.out.println("Moeda: " + moedaConvertida.getName());
+            System.out.println("Valor atual: R$ " + moedaConvertida.getValorConvertido());
             System.out.println("==================================");
 
         } catch (Exception e) {
-            System.out.println("Ops! Ocorreu um erro na conexão: "+e.getMessage());
-        }finally {
-            leitura.close();
+            System.out.println("Ops! Ocorreu um erro na conexão: " + e.getMessage());
         }
+    }
+
+    public static String getUrl() {
+        return "https://economia.awesomeapi.com.br/last/" + codigoDaMoeda;
     }
 }
