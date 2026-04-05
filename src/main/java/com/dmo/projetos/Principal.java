@@ -89,9 +89,10 @@ public class Principal {
     }
 
     public static void consultaHistorico() {
-
+        if (HISTORICO.isEmpty()) {
+            System.out.println("Histórico vazio. Faça uma consulta primeiro!");
+        }
         for (Moeda moeda : HISTORICO) {
-
             System.out.printf("Histórico -> Moeda: %s, Valor: R$ %s%n", moeda.getName(), moeda.getValorConvertido());
         }
     }
