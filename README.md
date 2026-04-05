@@ -53,4 +53,7 @@ Arquitetura desacoplada (separação de lógica de negócio e interface).
 
 Uso eficiente de Coleções (List, ArrayList).
 
+<img width="356" height="270" alt="image" src="https://github.com/user-attachments/assets/8812fb70-799d-4398-a6e6-2859da4582b7" />
+
+
 Desenvolvido por:  Diego Macedo de Oliveira.
