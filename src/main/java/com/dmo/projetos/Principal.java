@@ -36,7 +36,6 @@ public class Principal {
                     case 0 -> {
                         System.out.println(CIANO + "\nSalvando dados e saindo..." + RESET);
                         arquivoService.salvarHistorico(HISTORICO);
-                        break;
                     }
                     default -> System.out.println(VERMELHO + "Opção inválida!" + RESET);
 
