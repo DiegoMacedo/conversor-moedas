@@ -8,6 +8,8 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Scanner;
 
 public class Principal {
@@ -15,6 +17,7 @@ public class Principal {
     private static String codigoDaMoeda = "";
     private static String chaveJson = "";
     private static final HttpClient HTTP_CLIENT = HttpClient.newHttpClient();
+    private static final List<Moeda> HISTORICO = new ArrayList<>();
 
 
     public static void main(String[] args) {
@@ -27,6 +30,7 @@ public class Principal {
             System.out.println("1 - Dólar (USD)");
             System.out.println("2 - Euro (EUR)");
             System.out.println("3 - Bitcoin (BTC)");
+            System.out.println("4 - Histórico");
             System.out.println("0 - Sair");
             System.out.println("Digite a opção (1,2 ou 3): ");
 
@@ -48,6 +52,9 @@ public class Principal {
                     chaveJson = "BTCBRL";
                     bucarCotacao();
                     break;
+                case 4:
+                    consultaHistorico();
+                    break;
                 case 0:
                     System.out.println("Saindo do programa");
                     break;
@@ -55,9 +62,7 @@ public class Principal {
                     System.err.println("Opção inválida!");
                     break;
             }
-
         } while (opcao != 0);
-
     }
 
     public static void bucarCotacao() {
@@ -71,6 +76,7 @@ public class Principal {
 
             Gson gson = new Gson();
             Moeda moedaConvertida = gson.fromJson(dadosDaMoeda, Moeda.class);
+            HISTORICO.add(moedaConvertida);
 
             System.out.println("\n--- RESULTADO DA BUSCA ---");
             System.out.println("Moeda: " + moedaConvertida.getName());
@@ -79,6 +85,14 @@ public class Principal {
 
         } catch (Exception e) {
             System.out.println("Ops! Ocorreu um erro na conexão: " + e.getMessage());
+        }
+    }
+
+    public static void consultaHistorico() {
+
+        for (Moeda moeda : HISTORICO) {
+
+            System.out.printf("Histórico -> Moeda: %s, Valor: R$ %s%n", moeda.getName(), moeda.getValorConvertido());
         }
     }
 
