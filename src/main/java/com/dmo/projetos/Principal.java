@@ -24,6 +24,7 @@ public class Principal {
     public static void main(String[] args) {
         ArquivoService arquivoService = new ArquivoService();
         int opcao = -1;
+        HISTORICO.addAll(arquivoService.carregarHistorico());
         while (opcao != 0) {
             exibirMenu();
             try {
