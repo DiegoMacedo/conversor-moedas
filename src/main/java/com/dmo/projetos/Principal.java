@@ -22,7 +22,7 @@ public class Principal {
 
 
     public static void main(String[] args) {
-
+        ArquivoService arquivoService = new ArquivoService();
         int opcao = -1;
         while (opcao != 0) {
             exibirMenu();
@@ -33,7 +33,7 @@ public class Principal {
                     case 2 -> processarConsulta("EUR-BRL", "EURBRL");
                     case 3 -> processarConsulta("BTC-BRL", "BTCBRL");
                     case 4 -> exibiHistorico();
-                    case 0 -> System.out.println("Encerrando o sistema...");
+                    case 0 -> arquivoService.salvarHistorico(HISTORICO);
                     default -> System.out.println("Opção inválida!");
 
                 }
@@ -52,7 +52,6 @@ public class Principal {
         System.out.println("0 - Sair");
         System.out.println("Escolha uma opção: ");
     }
-
     private static void processarConsulta(String par, String cahve) {
         try {
             Moeda m = SERVICE.buscaDados(par, cahve);
@@ -65,7 +64,6 @@ public class Principal {
             System.err.println("Erro" + e.getMessage());
         }
     }
-
     public static void exibiHistorico() {
         System.out.println("\n === HISTÓRICO DE CONSULTAS ===");
         if (HISTORICO.isEmpty()) {
